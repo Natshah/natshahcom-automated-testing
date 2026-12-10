@@ -41,7 +41,7 @@ The site under test is fixed in `cucumber.js`: https://natshah.com, the public s
 | `faqs.feature` | The questions with their answers folded, a question opening its answer, Expand all. |
 | `cv.feature` | The sections of the CV, and its research paper as a PDF on the site. |
 | `contact.feature` | The required fields of the contact form, the Send message button, the browser's own check of the email address. The form is never sent. |
-| `footer.feature` | The copyright and the note for people and AI, with its `/llms.txt` link. |
+| `footer.feature` | The copyright, the note for people and AI with its `/llms.txt` link, and the badge of this suite's daily run, in English and Arabic pages. |
 | `languages.feature` | The language switcher with the 76 languages, choosing German on a post, Arabic right to left with its menu in Arabic, and Spanish, French, Simplified Chinese, Japanese, Hebrew and Persian with their direction. |
 | `not-found.feature` | A missing page says it was not found and keeps the main menu. |
 | `status-codes.feature` | 200 for each main page and two languages, 404 for a missing one, asked outside the browser. |
@@ -50,17 +50,14 @@ The site under test is fixed in `cucumber.js`: https://natshah.com, the public s
 | `accessibility.feature` | `@a11y`: language, landmarks, skip link, named buttons and fields, zoom, and a set of axe rules on the key pages, the Arabic home page among them. |
 | `site-health.feature` | The front page, the Drupal 11 generator, core's JavaScript settings, no PHP or JavaScript error, the page cache for a visitor, no administration shown to a visitor. |
 | `ai-readable-llms-txt.feature` | `/llms.txt` as Markdown with the site name, the slogan and the main and footer menus; how to ask for Markdown; no node number; other `.txt` addresses still not found. |
-| `ai-readable-markdown.feature` | The Markdown version of a post, an art post, an episode, the FAQs, the CV, a term and a translation at `<address>.md` and for `Accept: text/markdown`; HTML for browsers; the `noindex` header and the canonical link. |
+| `ai-readable-markdown.feature` | The Markdown version of a post, an art post, an episode, the FAQs, the CV, a term and a translation at `<address>.md` and for `Accept: text/markdown`; HTML for browsers; the `noindex` header and the canonical link; the home page's Markdown at the root, `/index.md`, with the root as its address. |
 | `ai-readable-footer.feature` | The note for people and AI under the copyright, in English and Arabic pages, on a desktop and on a phone, and the axe WCAG 2.2 AA audit of the note at 1366 and 390 px. |
 
 ### Known issues of the site
 
 A scenario that fails because of a defect of natshah.com is tagged `@known-issue` and says why under its title. `npm test` leaves these scenarios out (`not @known-issue and not @wip`), so the suite stays a guard against new failures; `npm run test:known-issues` runs only them, and each one passes once the site is fixed. Then remove its tag.
 
-| Scenario | The defect |
-| --- | --- |
-| `accessibility.feature`: every link of the page has an accessible name | The target of the skip link is an empty link, `<a href="#main-content" id="main-content"></a>`, on every page: a screen reader reads a link with no name (axe `link-name`, serious). |
-| `accessibility.feature`: the WCAG 2.2 AA audit of axe | Home, a blog post, the FAQs and Contact fail it on colour contrast (11 to 12 elements a page, serious) and on the empty link above. |
+None at the moment. The last two, the empty target of the skip link (NATSHAH-7) and the colour contrast of the menu (NATSHAH-8), were fixed on the site on 2026-12-11, and their scenarios run in `npm test` again.
 
 The skip-link step of webship-js knows the English words of a skip link only, so the Arabic home page is checked with the axe `bypass` rule instead (see `accessibility.feature`).
 

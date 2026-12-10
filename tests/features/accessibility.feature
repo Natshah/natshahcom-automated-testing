@@ -38,12 +38,10 @@ Feature: Accessibility of the main pages
     And user zoom should be allowed
     And the page should pass the accessibility rules "button-name, label, html-has-lang, document-title, bypass, aria-valid-attr, aria-allowed-attr, duplicate-id-aria, list, listitem, meta-viewport"
 
-  @known-issue
   Scenario Outline: Every link of <page> has an accessible name
-    The target of the skip link is an empty link, <a href="#main-content"
-    id="main-content"></a>, on every page: a screen reader reads it as a
-    link with no name (axe link-name, serious). A target that is not a link
-    (an element with id="main-content" and tabindex="-1") fixes it.
+    The skip link points at the main region, an element with
+    id="main-content" and tabindex="-1", not at an empty link that a screen
+    reader reads as a link with no name (NATSHAH-7).
 
     Given I am on "<path>"
     Then every link should have an accessible name
@@ -54,12 +52,9 @@ Feature: Accessibility of the main pages
       | Home | /     |
       | FAQs | /faqs |
 
-  @known-issue
   Scenario Outline: <page> passes the WCAG 2.2 AA audit of axe
-    Every page checked fails it today on two rules: too little colour
-    contrast (color-contrast, serious, 11 to 12 elements a page) and the
-    empty link that is the target of the skip link (link-name, serious,
-    see the scenario above).
+    The menu links are dark enough on white for WCAG AA (NATSHAH-8), and the
+    target of the skip link is the main region (NATSHAH-7).
 
     Given I am on "<path>"
     Then the page should pass an accessibility audit at level "AA"
