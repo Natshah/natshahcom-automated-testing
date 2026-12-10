@@ -1,0 +1,16 @@
+{
+  "css": {
+    "main menu": "#block-natshah-main-menu",
+    "menu button": "button.navbar-toggler",
+    "language switcher": "#block-languagedropdownswitcher select",
+    "latest posts": "#views-bootstrap-varbase-blog-homepage-blog-block",
+    "blog posts": ".view-varbase-blog",
+    "pager": "nav.pager, .pager",
+    "first FAQ answer": ".faq-question-answer:nth-of-type(1) .faq-answer",
+    "FAQ answers": ".faq-answer",
+    "contact form": "form.webform-submission-contact-me-add-form",
+    "copyright": "footer #block-natshah-copyright",
+    "AI note": "footer .ai-readable-note"
+  },
+  "xpath": {}
+}
