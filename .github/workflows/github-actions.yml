@@ -1,0 +1,74 @@
+# The file keeps the model's name: the badge of the README is
+# actions/workflows/github-actions.yml/badge.svg.
+name: Github Actions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+  schedule:
+    # Once a day, at 04:37 UTC: natshah.com shares a small host with other
+    # sites, so a live site is tested gently, at a quiet hour.
+    - cron: '37 4 * * *'
+
+permissions:
+  contents: read
+
+# One run at a time against the live site: a run waits for the one before
+# it instead of running beside it.
+concurrency:
+  group: live-site
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: webship-js on natshah.com (Node.js ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    strategy:
+      fail-fast: false
+      # The Node.js versions run one after the other, never together.
+      max-parallel: 1
+      matrix:
+        node: ['24', '26']
+
+    env:
+      FORCE_COLOR: "1"
+      # No pause between browser actions: nobody watches a CI run.
+      SLOW_MO: "0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Check for undefined and ambiguous steps
+        run: npm run test:dry-run
+
+      - name: Run tests
+        run: npm test
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: webship-js-reports-node-${{ matrix.node }}
+          path: |
+            tests/reports/
+            tests/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14

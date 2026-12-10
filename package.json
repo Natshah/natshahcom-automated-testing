@@ -1,0 +1,27 @@
+{
+  "name": "natshahcom-automated-testing",
+  "version": "1.0.0",
+  "description": "A public example of testing a real multilingual Drupal site, https://natshah.com, as an anonymous visitor with webship-js and @webship-js/drupal-core-steps.",
+  "private": true,
+  "license": "ISC",
+  "author": "Rajab Natshah",
+  "homepage": "https://github.com/Natshah/natshahcom-automated-testing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Natshah/natshahcom-automated-testing.git"
+  },
+  "engines": {
+    "node": ">= 24.0"
+  },
+  "scripts": {
+    "test": "cucumber-js --config cucumber.js",
+    "test:dry-run": "cucumber-js --config cucumber.js --dry-run",
+    "test:known-issues": "CUCUMBER_TAGS=@known-issue cucumber-js --config cucumber.js",
+    "test:headed": "HEADLESS=false cucumber-js --config cucumber.js",
+    "generate-reports": "generate-reports"
+  },
+  "devDependencies": {
+    "@webship-js/drupal-core-steps": "^2.2.7",
+    "webship-js": "^2.0.20"
+  }
+}
