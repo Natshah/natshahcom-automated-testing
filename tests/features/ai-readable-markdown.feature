@@ -56,3 +56,33 @@ Feature: A Markdown version of every page
       | The FAQs      | /faqs                                         | Frequently Asked Questions   |
       | The CV        | /curriculum-vitae                             | Curriculum Vitae             |
       | A term        | /taxonomy/term/1                              | Songs                        |
+
+  Scenario: The home page links its Markdown at the root address
+    When I send a GET request to "/"
+    Then the API response code should be 200
+    And the response header "link" should contain "<https://natshah.com/index.md>"
+    And the API response should contain "https://natshah.com/index.md"
+    And the API response should not contain "/node.md"
+
+  Scenario: The home page's Markdown names the root as its address
+    When I send a GET request to "/index.md"
+    Then the API response code should be 200
+    And the response header "content-type" should contain "text/markdown"
+    And the response header "link" should contain "<https://natshah.com/>"
+    And the API response should contain "url: 'https://natshah.com/'"
+    And the API response should not contain "url: 'https://natshah.com/node'"
+
+  Scenario: The Arabic home page's Markdown names the Arabic root as its address
+    When I send a GET request to "/ar"
+    Then the response header "link" should contain "<https://natshah.com/ar/index.md>"
+    When I send a GET request to "/ar/index.md"
+    Then the API response code should be 200
+    And the response header "content-type" should contain "text/markdown"
+    And the API response should contain "url: 'https://natshah.com/ar'"
+    And the API response should not contain "url: 'https://natshah.com/ar/node'"
+
+  Scenario: The old address of the home page's Markdown keeps working
+    When I send a GET request to "/node.md"
+    Then the API response code should be 200
+    And the response header "content-type" should contain "text/markdown"
+    And the API response should not contain "url: 'https://natshah.com/node'"
