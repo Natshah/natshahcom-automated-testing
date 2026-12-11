@@ -25,7 +25,7 @@ Feature: Languages
     Then the page language should be "ar"
     And "html" should have attribute "dir" with value "rtl"
     And the link "المدونة" with the href "/ar/blog" within the element "#block-natshah-main-menu" should exist
-    And the link "اتصل بنا" with the href "/ar/contact" within the element "#block-natshah-main-menu" should exist
+    And "#block-natshah-main-menu a[href='/ar/contact']" should have a count of 0
 
   Scenario: An Arabic post reads right to left, in Arabic
     Given I am on "/ar/blog/adf-mswwlyat-msmm-uxui-aly-nqat-althqq-fy-qwaym-almrajt"

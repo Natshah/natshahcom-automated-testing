@@ -23,7 +23,6 @@ Feature: Status codes
       | /episodes                                                      |
       | /faqs                                                          |
       | /curriculum-vitae                                              |
-      | /contact                                                       |
       | /ar                                                            |
       | /de                                                            |
 
