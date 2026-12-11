@@ -53,7 +53,7 @@ const SCREENSHOTS = env.SCREENSHOTS !== '0';
 // The audit leaves those frames out; a second pass with no exclusion checks
 // that every frame has a name and keeps its focusable content reachable.
 const EXCLUDE = [
-  ['iframe.media-oembed-content', '#media-oembed-iframe'],
+  'iframe.media-oembed-content',
   'iframe[src*="youtube.com"]',
   'iframe[src*="youtube-nocookie.com"]',
   'iframe[src*="slideshare.net"]',

@@ -122,3 +122,12 @@ Feature: WCAG 2.2 AA on one page of each kind
       | The episodes           | /episodes                                                      |
       | The CV                 | /curriculum-vitae                                              |
       | The Arabic episodes    | /ar/episodes                                                   |
+
+  Scenario: An animated picture in a post stops within five seconds and plays again on request (1.1.1, 2.2.2)
+    Given I am on "/blog/the-design-is-the-code"
+    Then the page should pass an accessibility audit excluding "iframe.media-oembed-content"
+    And the page should not violate the accessibility rule "frame-title"
+    When I tab to ".natshah-gif-toggle" in 80 presses
+    Then ".natshah-gif-toggle" should have text "Play the animation"
+    When I press the key "Enter"
+    Then ".natshah-gif-toggle" should have text "Pause the animation"
