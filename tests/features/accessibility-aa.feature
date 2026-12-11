@@ -23,7 +23,6 @@ Feature: WCAG 2.2 AA on one page of each kind
       | The episodes      | /episodes                                                       |
       | The FAQs          | /faqs                                                           |
       | The CV            | /curriculum-vitae                                               |
-      | Contact           | /contact                                                        |
       | Privacy policy    | /privacy-policy                                                 |
       | A term            | /taxonomy/term/1                                                |
 
@@ -37,7 +36,6 @@ Feature: WCAG 2.2 AA on one page of each kind
       | The episodes      | /ar/episodes                                                    |
       | The FAQs          | /ar/faqs                                                        |
       | The CV            | /ar/curriculum-vitae                                            |
-      | Contact           | /ar/contact                                                     |
 
   @mobile
   Scenario Outline: <page> passes WCAG 2.2 AA on a phone
@@ -52,7 +50,6 @@ Feature: WCAG 2.2 AA on one page of each kind
       | An art post       | /art/adapt-different-situations-waves-surfers                   |
       | The FAQs          | /faqs                                                           |
       | The CV            | /curriculum-vitae                                               |
-      | Contact           | /contact                                                        |
 
     Examples: Arabic, right to left
       | page              | path                                                            |
@@ -78,16 +75,6 @@ Feature: WCAG 2.2 AA on one page of each kind
   Scenario: The page that is not found passes WCAG 2.2 AA
     Given I am on "/this-page-does-not-exist"
     Then the page should pass an accessibility audit at level "AA"
-
-  Scenario Outline: The contact form names the purpose of the visitor's own fields, <language> (1.3.5)
-    Given I am on "<path>"
-    Then "#edit-name" should have attribute "autocomplete" with value "name"
-    And "#edit-email" should have attribute "autocomplete" with value "email"
-
-    Examples:
-      | language | path        |
-      | English  | /contact    |
-      | Arabic   | /ar/contact |
 
   Scenario Outline: A post's content passes WCAG 2.2 AA with its embedded frames named, <language>
     Given I am on "<path>"

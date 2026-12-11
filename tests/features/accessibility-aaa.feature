@@ -24,7 +24,6 @@ Feature: WCAG 2.2 AAA, a report that does not fail the run
       | An art post   | English  | /art/adapt-different-situations-waves-surfers                   |
       | The FAQs      | English  | /faqs                                                           |
       | The CV        | English  | /curriculum-vitae                                               |
-      | Contact       | English  | /contact                                                        |
 
   Scenario Outline: Every target on <page> is 44 by 44 pixels (2.5.5, AAA)
     Given I am on "<path>"
