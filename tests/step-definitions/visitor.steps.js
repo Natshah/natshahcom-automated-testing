@@ -103,8 +103,12 @@ Then(/^the images in "([^"]*)" should be loaded$/, async function (nameOrSelecto
 // What the page says of the element that has the keyboard focus: what it is,
 // whether a focus indicator is drawn (an outline, a box shadow, or an outline
 // or border that differs from the same element without the focus), and
-// whether something else covers its centre.
+// whether something else covers its centre. Read after two animation frames:
+// the browser tells the page that the focus went into a frame from another
+// site (window blur) a moment after the key press, and the page draws the
+// frame's indicator then, before the visitor's next frame.
 async function focusState(page) {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   return page.evaluate(() => {
     const el = document.activeElement;
     if (!el || el === document.body) return null;
