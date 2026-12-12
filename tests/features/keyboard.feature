@@ -58,7 +58,7 @@ Feature: The site with a keyboard
       | the home page | /                                                               | laptop |
       | a blog post   | /blog/add-uxui-designer-responsibilities-checkpoints-checklists | laptop |
       | the FAQs      | /faqs                                                           | laptop |
-      | Contact       | /contact                                                        | laptop |
+      | the CV        | /curriculum-vitae                                               | laptop |
       | the Arabic home page | /ar                                                      | laptop |
 
     @mobile
