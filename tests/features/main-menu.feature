@@ -15,7 +15,7 @@ Feature: Main menu on a desktop
     And the link "Episodes" with the href "/episodes" within the element "#block-natshah-main-menu" should exist
     And the link "FAQs" with the href "/faqs" within the element "#block-natshah-main-menu" should exist
     And the link "CV" with the href "/curriculum-vitae" within the element "#block-natshah-main-menu" should exist
-    And the link "Contact" with the href "/contact" within the element "#block-natshah-main-menu" should exist
+    And "#block-natshah-main-menu a[href='/contact']" should have a count of 0
 
   Scenario Outline: The "<link>" link of the main menu opens its page
     When I click on the element "#block-natshah-main-menu a[href='<path>']"
@@ -28,4 +28,3 @@ Feature: Main menu on a desktop
       | Art      | Art                        | /art              |
       | Episodes | Episodes                   | /episodes         |
       | CV       | Curriculum Vitae           | /curriculum-vitae |
-      | Contact  | Contact Me                 | /contact          |
