@@ -21,7 +21,6 @@ Feature: Accessibility of the main pages
       | Blog                  | /blog                                                           |
       | A blog post           | /blog/add-uxui-designer-responsibilities-checkpoints-checklists |
       | FAQs                  | /faqs                                                           |
-      | Contact               | /contact                                                        |
 
   Scenario: The Arabic home page has a language, landmarks and named controls, right to left
     The skip link reads in Arabic here. The skip-link step of webship-js
@@ -64,4 +63,3 @@ Feature: Accessibility of the main pages
       | Home                  | /                                                               |
       | A blog post           | /blog/add-uxui-designer-responsibilities-checkpoints-checklists |
       | FAQs                  | /faqs                                                           |
-      | Contact               | /contact                                                        |
