@@ -17,11 +17,16 @@
     "test": "cucumber-js --config cucumber.js",
     "test:dry-run": "cucumber-js --config cucumber.js --dry-run",
     "test:known-issues": "CUCUMBER_TAGS=@known-issue cucumber-js --config cucumber.js",
+    "test:aaa": "CUCUMBER_TAGS=@aaa cucumber-js --config cucumber.js",
+    "sweep": "node tests/sweep/sweep.js",
+    "sweep:report": "node tests/sweep/report.js",
     "test:headed": "HEADLESS=false cucumber-js --config cucumber.js",
     "generate-reports": "generate-reports"
   },
   "devDependencies": {
+    "@axe-core/playwright": "~4.14.1",
     "@webship-js/drupal-core-steps": "^2.2.7",
+    "playwright": "~1.65.2",
     "webship-js": "^2.0.20"
   }
 }

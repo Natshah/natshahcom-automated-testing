@@ -52,6 +52,9 @@ The site under test is fixed in `cucumber.js`: https://natshah.com, the public s
 | `ai-readable-llms-txt.feature` | `/llms.txt` as Markdown with the site name, the slogan and the main and footer menus; how to ask for Markdown; no node number; other `.txt` addresses still not found. |
 | `ai-readable-markdown.feature` | The Markdown version of a post, an art post, an episode, the FAQs, the CV, a term and a translation at `<address>.md` and for `Accept: text/markdown`; HTML for browsers; the `noindex` header and the canonical link; the home page's Markdown at the root, `/index.md`, with the root as its address. |
 | `ai-readable-footer.feature` | The note for people and AI under the copyright, in English and Arabic pages, on a desktop and on a phone, and the axe WCAG 2.2 AA audit of the note at 1366 and 390 px. |
+| `accessibility-aa.feature` | `@wcag-aa`: the axe WCAG 2.2 AA audit (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, which take in target size, 2.5.8) of one page per template, in English and Arabic, at 1366 px and at 390 px; an episode with its video's frame named; the 404 page. |
+| `keyboard.feature` | `@wcag-aa`: the skip link as the first Tab stop, visible when focused, taking the focus to the main region, in English and Arabic; the Menu button and its menu by keyboard on a phone; the footer badge reached by Tab; every element reached with Tab showing a focus indicator that nothing covers (2.4.7, 2.4.11). |
+| `accessibility-aaa.feature` | `@aaa`: the WCAG 2.2 AAA audit of the same pages, and AAA target size (44 by 44 px, 2.5.5). A report, not a gate: `npm test` leaves it out, `npm run test:aaa` runs it, and the CI runs it as a job that may fail. |
 
 ### Known issues of the site
 
@@ -60,6 +63,17 @@ A scenario that fails because of a defect of natshah.com is tagged `@known-issue
 None at the moment. The last two, the empty target of the skip link (NATSHAH-7) and the colour contrast of the menu (NATSHAH-8), were fixed on the site on 2026-12-11, and their scenarios run in `npm test` again.
 
 The skip-link step of webship-js knows the English words of a skip link only, so the Arabic home page is checked with the axe `bypass` rule instead (see `accessibility.feature`).
+
+## WCAG 2.2 AA: the scope
+
+The gate is **WCAG 2.2 level AA**, checked two ways:
+
+- **Every day**, in `npm test`: `accessibility-aa.feature`, `keyboard.feature` and `accessibility.feature`, one page per template (home, blog, post, art, art post, episodes, episode, FAQs, CV, contact, privacy policy, a term, the 404 page), in English and Arabic, at 1366 and 390 px.
+- **Every page**, by hand: the [accessibility sweep](.github/workflows/accessibility-sweep.yml) (`workflow_dispatch` only) reads the whole sitemap (over 12,000 pages in 76 languages), checks each page with axe at 1366 and 390 px, 3 seconds apart, in shards of about 1000 pages that run one after the other (each under six hours), and joins the shards in one report: `report.md`, `report.json` and the run's summary. It fails when one page fails AA. `sample` checks a random part of the sitemap instead; `level: AAA` runs the AAA audit as a report. Locally: `BASE_URL=… npm run sweep`, then `npm run sweep:report`; see `tests/sweep/sweep.js` for every setting.
+
+Out of scope of the automated audit: the documents of other sites shown in a frame (the YouTube player, SlideShare, Kindle previews, link previews), which the site cannot change. Their frames are checked (a title, no `tabindex="-1"`), the inside is not.
+
+axe finds about a third of WCAG's failures. The criteria a person checks are in [docs/wcag-manual-checks.md](docs/wcag-manual-checks.md), with how to check them on this site.
 
 ## The steps it uses
 
@@ -81,7 +95,7 @@ The steps come from three places, in this order in `cucumber.js`:
    | `I should not see the toolbar`, `I should not see the local tasks` | A visitor sees no administration. |
 
    The steps of the pack that log in, create content or read the administration pages are not used: this suite is a visitor. `cucumber.js` gives the pack no `users`, and nothing needs one.
-3. **This suite's own steps**, in `tests/step-definitions/visitor.steps.js`: `the field "…" should pass / fail the browser's validation` (the browser's own check of a value, nothing sent) and `the images in "…" should be loaded`.
+3. **This suite's own steps**, in `tests/step-definitions/visitor.steps.js`: `the field "…" should pass / fail the browser's validation` (the browser's own check of a value, nothing sent), `the images in "…" should be loaded`, and the keyboard steps webship-js does not have yet (noted for the step pack): `I tab to "…"`, `the focused element should show a focus indicator`, `every element I reach with the Tab key should show a focus indicator` and `every interactive target should be at least W by H pixels`.
 
 The scenarios follow the practice of the book *Automated Functional Testing Recipes*: visibility with the visible and hidden steps rather than `I should see` (which ignores letter case and reads hidden text); waits that end as soon as the page is ready, never a sleep; fields by their label; no comment at the end of a step line; and every check proven red first, by changing its expectation and watching it fail, before it is trusted green.
 
@@ -107,13 +121,16 @@ Each run writes `tests/reports/cucumber_report.json` (cucumber's JSON) and `test
 | `npm run test:dry-run` | Undefined and ambiguous steps, without a browser. |
 | `npm run test:known-issues` | Only the scenarios tagged `@known-issue`. |
 | `npm run test:headed` | The suite in a visible browser. |
+| `npm run test:aaa` | The AAA report (`@aaa`): never a gate. |
+| `npm run sweep` | The accessibility sweep of the sitemap (`BASE_URL`, `LEVEL`, `SAMPLE`, `SHARD`, `WORKERS`, `PACE_MS`: see `tests/sweep/sweep.js`). |
+| `npm run sweep:report` | Joins the sweep's shards in one report. |
 | `npm run generate-reports` | The HTML report from the JSON report, again (`--format pdf` or `all`). |
 
 One feature: `npx cucumber-js tests/features/languages.feature`. One tag: `CUCUMBER_TAGS="@mobile and not @known-issue" npm test` (`CUCUMBER_TAGS` replaces the default expression).
 
 ## CI
 
-The CI is [GitHub Actions](.github/workflows/github-actions.yml), the badge at the top of this page. It runs on a push and on a pull request to `main`, by hand, and once a day, one run at a time, on Node.js 24 and then on Node.js 26: `npm ci`, `npx playwright install --with-deps chromium`, `npm run test:dry-run` and `npm test`, with `SLOW_MO=0` (no pause between browser actions: nobody watches a CI run; locally the pause is 300 ms, 800 ms with `npm run test:headed`). The reports and the failure screenshots of each run stay 14 days as an artifact of the run.
+The CI is [GitHub Actions](.github/workflows/github-actions.yml), the badge at the top of this page. It runs on a push and on a pull request to `main`, by hand, and once a day, one run at a time, on Node.js 24 and then on Node.js 26: `npm ci`, `npx playwright install --with-deps chromium`, `npm run test:dry-run` and `npm test`, with `SLOW_MO=0` (no pause between browser actions: nobody watches a CI run; locally the pause is 300 ms, 800 ms with `npm run test:headed`). The reports and the failure screenshots of each run stay 14 days as an artifact of the run. After the tests, the `aaa-report` job runs `npm run test:aaa`; it may fail without failing the run, and its report is an artifact too. The accessibility sweep is its own workflow, started by hand.
 
 ## Contributing
 

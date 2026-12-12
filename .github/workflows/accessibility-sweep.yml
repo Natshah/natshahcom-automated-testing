@@ -1,0 +1,150 @@
+# The full accessibility sweep of natshah.com: every page of the sitemap
+# through the axe audit of WCAG 2.2 AA (or AAA, as a report that never
+# fails), at 1366 and 390 px. By hand only, never on a schedule.
+#
+# Gentle on the live site: the pages are cut into shards of about 1,000, the
+# shards run one after the other (max-parallel: 1), and inside a shard one
+# page at a time with a pause of 3 s after each. A shard of 1,000 pages takes
+# about four and a half hours, under the six hours a job may run. One job at
+# the end puts the shards together in one report.
+#
+# The same script runs against a local copy of the site:
+#   BASE_URL=https://natshahcom.ddev.site WORKERS=4 PACE_MS=0 node tests/sweep/sweep.js
+name: Accessibility sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: 'WCAG 2.2 level: AA fails the run on a violation; AAA is a report only'
+        type: choice
+        options: [AA, AAA]
+        default: AA
+      sample:
+        description: 'Pages picked at random; empty for every page of the sitemap'
+        required: false
+        default: ''
+      shard_size:
+        description: 'Pages a shard'
+        required: false
+        default: '1000'
+      widths:
+        description: 'Viewport widths, comma-separated'
+        required: false
+        default: '1366,390'
+
+permissions:
+  contents: read
+
+# One sweep at a time. The daily run is in its own group: it does not wait
+# for a sweep that may take a day and a half.
+concurrency:
+  group: live-site-sweep
+  cancel-in-progress: false
+
+env:
+  FORCE_COLOR: "1"
+  LEVEL: ${{ inputs.level }}
+  SAMPLE: ${{ inputs.sample }}
+  SHARD_SIZE: ${{ inputs.shard_size }}
+  WIDTHS: ${{ inputs.widths }}
+  # The same random pick in every shard.
+  SEED: ${{ github.run_id }}
+  PACE_MS: "3000"
+
+jobs:
+  plan:
+    name: Count the pages of the sitemap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      pages: ${{ steps.plan.outputs.pages }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Count the pages and cut the shards
+        id: plan
+        run: node tests/sweep/plan.js | tee -a "$GITHUB_OUTPUT"
+
+  sweep:
+    name: Shard ${{ matrix.shard }} of ${{ needs.plan.outputs.pages }} pages
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      # One shard at a time against the live site.
+      max-parallel: 1
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      # A failing page does not stop the job: the report job decides.
+      - name: Sweep the shard
+        run: SHARD=${{ matrix.shard }} node tests/sweep/sweep.js || [ $? -eq 1 ]
+
+      - name: Keep the shard's report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sweep-shard-${{ matrix.shard }}
+          path: tests/reports/sweep/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report:
+    name: One report for all the shards
+    needs: [plan, sweep]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Get the shards' reports
+        uses: actions/download-artifact@v7
+        with:
+          pattern: sweep-shard-*
+          path: tests/reports/sweep
+          merge-multiple: true
+
+      - name: Put the shards together
+        run: node tests/sweep/report.js tests/reports/sweep
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sweep-report
+          path: |
+            tests/reports/sweep/report.json
+            tests/reports/sweep/report.md
+          if-no-files-found: ignore
+          retention-days: 30

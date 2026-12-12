@@ -72,3 +72,47 @@ jobs:
             tests/screenshots/
           if-no-files-found: ignore
           retention-days: 14
+
+  # WCAG 2.2 AAA, as a report: the job may fail, the run does not. The gate
+  # is WCAG 2.2 AA, in the job above.
+  aaa-report:
+    name: WCAG 2.2 AAA report (does not fail the run)
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+
+    env:
+      FORCE_COLOR: "1"
+      SLOW_MO: "0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the AAA scenarios
+        run: npm run test:aaa
+
+      - name: Keep the AAA report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: webship-js-aaa-report
+          path: |
+            tests/reports/
+            tests/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14

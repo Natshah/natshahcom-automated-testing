@@ -48,8 +48,9 @@ module.exports = {
     // FEATURES=tests/features/a.feature,tests/features/b.feature runs a subset too.
     paths: process.env.FEATURES ? process.env.FEATURES.split(',') : (commandLinePaths().length ? [] : ['tests/features/**/*.feature']),
     // The scenarios of a known defect of the site run on their own:
-    // `npm run test:known-issues`. CUCUMBER_TAGS replaces the expression.
-    tags: process.env.CUCUMBER_TAGS || 'not @known-issue and not @wip',
+    // `npm run test:known-issues`; the AAA report too: `npm run test:aaa`.
+    // CUCUMBER_TAGS replaces the expression.
+    tags: process.env.CUCUMBER_TAGS || 'not @known-issue and not @wip and not @aaa',
     format: [
       '@cucumber/pretty-formatter',
       'json:tests/reports/cucumber_report.json',
